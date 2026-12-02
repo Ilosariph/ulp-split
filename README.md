@@ -9,7 +9,7 @@ Cherry MX ULP switches (through-hole, double-sided footprint), Seeed XIAO nRF528
 pcb/        ergogen config, footprints, autorouting + Gerber build
 config/     ZMK keymap + conf (Colemak-DH-ish + Swiss German, ported from the tightarc Vial layout)
 boards/     ZMK shield ulp_split (left = central)
-case/       OpenSCAD tray case with 401525 LiPo pocket
+case/       OpenSCAD tray case with 402025 LiPo pocket
 ```
 
 ## PCB
@@ -22,7 +22,7 @@ case/       OpenSCAD tray case with 401525 LiPo pocket
 JLCPCB: 2 layers, 0.6 mm, LeadFree HASL, tented vias, Remove Mark.
 
 Parts per half: 25 Cherry MX ULP, 25 1N4148WS (SOD-323, LCSC C2128), XIAO nRF52840, C&K PCM12SMTR power switch,
-Molex 78171-0002 Pico-EZmate header + 36920-0200 cable (cut in half), LiPo with protection circuit (401525).
+Molex 78171-0002 Pico-EZmate header + 36920-0200 cable (cut in half), LiPo with protection circuit (402025).
 Trackpad half: 2x 4.7k 0805 (R1, R2).
 
 Diodes sit on top, outside every keycap (strips at the column ends, beside the inner column, thumb gap), each
@@ -41,7 +41,7 @@ ledge + a post under each key and is screwed down from the top: M2 x 4 screws in
 in bosses under the board (`screw_hole = 1.7` for self-tapping instead).
 9 holes have the screw head clear of the keycaps (small tabs on the outer edge, gap above the thumbs, controller column).
 7 more (`mount_opt_*`) sit between switch housings under the keycaps: only for low heads (wafer / ISO 7380), check
-keycap clearance first; `use_opt = false` drops their bosses. The 401525 LiPo sits in its own pocket in the
+keycap clearance first; `use_opt = false` drops their bosses. The 402025 LiPo sits in its own pocket in the
 notch between the far thumb key and the bottom of the controller column. The battery connector sits at the bottom edge of
 the controller column with its plug facing the notch, so the wires drop straight into the pocket (no cable hole).
 The notch takes a cell up to ~25 x 26 x 4 mm: set `bat` in `case.scad`. Openings for USB-C and the power switch lever.

@@ -1,4 +1,4 @@
-// ULP split: thin tray case with LiPo pocket (401525) in the notch between thumb cluster and battery connector.
+// ULP split: thin tray case with LiPo pocket (402025) in the notch between thumb cluster and battery connector.
 // Coordinates = ergogen points (left half, mm, y up). Right half = mirror image.
 // Board outline: pcb_left.dxf (copy of pcb/output/outlines/left.dxf, re-copy after changing pcb/config.yaml).
 //
@@ -25,8 +25,8 @@ boss_d  = 4.6;          // screw boss under the PCB
 screw_hole = 3.2;       // 3.2 heat-set insert, 1.7 self-tapping M2
 use_opt = true;         // bosses for the optional under-keycap holes
 
-/* [Battery 401525] */
-bat     = [25, 15, 4.0];  // nominal L x W x T (check your cell incl. protection PCB + tape); notch fits up to ~25 x 26
+/* [Battery 402025] */
+bat     = [25, 20, 4.0];  // nominal L x W x T (check your cell incl. protection PCB + tape); notch fits up to ~25 x 26
 bat_clr = 0.4;          // per side (L, W)
 pocket_floor = 0.6;     // floor under the battery
 
