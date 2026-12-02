@@ -2,17 +2,21 @@
 // Nets
 //    from: anode
 //    to: cathode (marked by the bar)
+// Params
+//    label: short key name printed below the part (same as the top SOD-323 label)
 
 module.exports = {
   params: {
     designator: 'D',
     from: undefined,
-    to: undefined
+    to: undefined,
+    label: ''
   },
   body: p => `
     (module D_SOD-123_Back (layer B.Cu) (tedit 6519A6A6)
       ${p.at /* parametric position */}
       (fp_text reference "${p.ref}" (at 0 1.6 ${p.r}) (layer B.SilkS) ${p.ref_hide} (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror)))
+      (fp_text user "${p.label}" (at 0 1.6 ${p.r}) (layer B.SilkS) (effects (font (size 0.8 0.8) (thickness 0.15)) (justify mirror)))
       (fp_text value D_SOD-123 (at 0 -1.6) (layer B.Fab) hide (effects (font (size 1 1) (thickness 0.15)) (justify mirror)))
 
       ${'' /* body outline + cathode bar */}
