@@ -12,12 +12,13 @@ The square CS skirt is rounded to 4 mm corners and lofted from 0.5 mm up into th
 | `*_Normal_Homing`     | 4.77 mm |
 | `*_Normal_Tilted`     | 7.74 mm |
 | `*_Thumb`             | 4.77 mm |
+| `*_Thumb_Homing`      | 4.77 mm |
 | `*_Saddle`            | 4.68 mm |
 | `*_Saddle_Homing`     | 4.68 mm |
 | `*_Saddle_Tilted`     | 7.74 mm |
 
-Tilted: high edge on +y (same side as the fin). Thumb: cut on -y. Print top up, ULP mount on the
-plate.
+Tilted: high edge on +y (same side as the fin). Thumb: cut on -y. Thumb Homing is not in KLP: Normal Homing's
+bumps on the Thumb top. Print top up, ULP mount on the plate.
 
 KLP's Choc-size Saddle Tilted mesh/STEP has a crack at the front cut, so `build.py` rebuilds it as Normal Tilted
 minus everything above the Saddle Tilted top (0.05 mm ray-cast grid).

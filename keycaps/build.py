@@ -22,7 +22,8 @@ BLEND = 0.8     # loft from the base outline at Z_LOW to the KLP outline BLEND a
 Z_LOW = 0.5     # below this the ULP skirt stays untouched
 MIN_WALL = 0.8  # kept around the ULP pocket where the loft cuts into the skirt
 
-VARIANTS = ['Normal', 'Normal_Tilted', 'Normal_Homing', 'Thumb', 'Saddle', 'Saddle_Tilted', 'Saddle_Homing']
+VARIANTS = ['Normal', 'Normal_Tilted', 'Normal_Homing', 'Thumb', 'Thumb_Homing', 'Saddle', 'Saddle_Tilted',
+            'Saddle_Homing']
 
 
 def cs_mesh(name):
@@ -154,8 +155,20 @@ def saddle_tilted(res=0.05):
     return trimesh.boolean.difference([good, heightfield_solid(xs, ys, Z, 30.0)], engine='manifold')
 
 
+def thumb_homing():
+    """KLP has no Thumb Homing: Normal Homing's three bumps (centre line, x = -1.5/0/+1.5) on the Thumb top, which
+    matches Normal there within 0.04 mm (the thumb cut is further out on -y)."""
+    dots = [trimesh.creation.cylinder(radius=0.7, height=2, sections=64).apply_translation([x, 0, 5.6])
+            for x in (-1.48, 0, 1.48)]
+    bumps = trimesh.boolean.intersection([klp('Normal_Homing'), trimesh.boolean.union(dots, engine='manifold')],
+                                         engine='manifold')
+    return trimesh.boolean.union([klp('Thumb'), bumps], engine='manifold')
+
+
+SPECIAL = {'Saddle_Tilted': saddle_tilted, 'Thumb_Homing': thumb_homing}
+
 for v in VARIANTS:
-    k = saddle_tilted() if v == 'Saddle_Tilted' else klp(v)
+    k = SPECIAL[v]() if v in SPECIAL else klp(v)
     fill, ceil = cavity_fill(k, KLP_CUT - OVERLAP - 0.05)
     top = trimesh.boolean.union([k, fill], engine='manifold')
     top = trimesh.boolean.intersection([top, box(-big, big, -big, big, KLP_CUT - OVERLAP, 50)], engine='manifold')
