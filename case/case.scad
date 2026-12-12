@@ -34,6 +34,7 @@ pocket_floor = 0.6;     // floor under the battery
 usb_w   = 13;           // USB-C plug overmold opening
 usb_z   = 2.0;          // opening starts this high above case bottom
 sw_w    = 9;            // power switch lever opening
+sw_z    = 1.6;          // lever opening starts this high above case bottom (outer wall only, ledge stays)
 conn_w  = 6.5;          // pass-through pocket -> under the PCB for the battery plug (connector fitted underneath)
 
 $fn = 48;
@@ -114,8 +115,9 @@ module case_left() {
       cube([conn_w, conn_c[1] + 2.8 + 0.5 - (pk[1] + pk[3] - 1), z_pcb - pocket_floor + 0.01]);
     // USB-C
     translate([mcu_c[0] - usb_w/2, usb_edge - 3, usb_z]) cube([usb_w, 10, h]);
-    // power switch lever (only above PCB top, ledge keeps supporting the edge)
+    // power switch lever: above PCB top inside the pocket, outer wall cut down to sw_z (ledge keeps supporting the edge)
     translate([mcu_x1 - 1, power_c[1] - sw_w/2, z_pcb + pcb_t - 0.2]) cube([10, sw_w, h]);
+    translate([mcu_x1 + clr, power_c[1] - sw_w/2, sw_z]) cube([10, sw_w, h]);
   }
 }
 
