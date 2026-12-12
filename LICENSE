@@ -1,0 +1,24 @@
+Copyright (c) 2026 Ilosariph
+
+This repository uses different licenses per part. Full texts are in LICENSES/.
+
+Hardware: CC BY-NC-SA 4.0 (LICENSES/CC-BY-NC-SA-4.0.txt)
+  pcb/      ergogen config, footprints, generated boards, Gerbers
+            (pcb/*.py and pcb/build.sh are MIT, see below)
+  case/     OpenSCAD case, STL, 3MF
+  The NonCommercial term comes from the power switch and battery connector footprints
+  (Marco Massarelli / @ceoloide, @infused-kim, CC BY-NC-SA 4.0), which every generated board contains.
+
+Keycaps: CC BY-SA 4.0 (LICENSES/CC-BY-SA-4.0.txt)
+  keycaps/  adapted from "KLP Lamé Keycaps" by Nikita Shirokov (braindefender),
+            https://github.com/braindefender/KLP-Lame-Keycaps, see keycaps/README.md
+
+Firmware and scripts: MIT (LICENSES/MIT.txt)
+  config/, boards/, zephyr/, .github/, build.yaml, pcb/*.py, pcb/build.sh, keycaps/build.py
+
+Third-party files keep their own licenses, noted in their headers:
+  pcb/footprints/power_switch_smd_side.js,
+  pcb/footprints/battery_connector_molex_pico_ezmate_1x02.js   CC BY-NC-SA 4.0
+  pcb/footprints/xiao_nrf52840.js                              CC BY-SA 4.0 (Seeed OPL KiCad library)
+  pcb/footprints/cherry_ulp.js                                 MIT (ThePurox/Cherry_MX_ULP)
+  config/keys_de_swiss.h                                       Unicode License (header)

@@ -10,6 +10,7 @@ pcb/        ergogen config, footprints, autorouting + Gerber build
 config/     ZMK keymap + conf (Colemak-DH-ish + Swiss German, ported from the tightarc Vial layout)
 boards/     ZMK shield ulp_split (left = central)
 case/       OpenSCAD tray case with 402025 LiPo pocket
+keycaps/    KLP Lamé tops on the Chicago Steno ULP mount (STLs + build.py)
 ```
 
 ## PCB
@@ -75,3 +76,8 @@ GitHub Actions builds `ulp_split_left`, `ulp_split_right` and `settings_reset` f
 Flash: double-tap reset, copy the uf2 to the XIAO drive. Edit the keymap with https://nickcoutsos.github.io/keymap-editor.
 
 The battery charges over USB only while the power switch is on (the switch sits between battery and XIAO).
+
+## License
+
+Hardware (`pcb/`, `case/`) CC BY-NC-SA 4.0, keycaps CC BY-SA 4.0 (KLP Lamé derivative), firmware and scripts MIT.
+Details and third-party files in `LICENSE`, texts in `LICENSES/`.
