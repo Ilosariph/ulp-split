@@ -3,6 +3,8 @@
 [KLP Lamé](https://github.com/braindefender/KLP-Lame-Keycaps) (Choc size, 17.5 x 16.5 mm) tops on the Cherry MX ULP
 mount of the Chicago Steno 18x17 caps (r3 cap): skirt, clips and fin are the CS ones up to
 just above the underside plate, everything above is KLP Lamé with its Choc stem cut off and the hollow filled.
+The square CS skirt is rounded to 4 mm corners and lofted from 0.5 mm up into the rounder KLP walls, keeping
+>= 0.8 mm of wall around the ULP pocket (one local spot 0.6 mm). Clips, fin and pocket are unchanged.
 
 | File                  | Height  |
 | :-------------------- | :------ |
@@ -19,6 +21,10 @@ plate.
 
 KLP's Choc-size Saddle Tilted mesh/STEP has a crack at the front cut, so `build.py` rebuilds it as Normal Tilted
 minus everything above the Saddle Tilted top (0.05 mm ray-cast grid).
+
+The CS mount has zero-width slits inside the skirt walls and surfaces touching along lines (modelling artifacts).
+`clean()` collapses sub-0.001 mm edges and nudges coincident vertices 0.001 mm apart, so the STLs stay manifold after
+the slicer welds the float32 vertices (0 non-manifold edges; max deviation from the unsimplified mesh 0.034 mm).
 
 Rebuild:
 

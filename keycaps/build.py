@@ -7,7 +7,7 @@ usage: python3 build.py <KLP-Lame-Keycaps checkout> <chicago-steno.3mf> <outdir>
 needs trimesh, shapely, numpy, scipy, manifold3d
 """
 import re, sys, zipfile, pathlib
-import numpy as np, trimesh, shapely
+import numpy as np, trimesh, shapely, manifold3d
 from scipy.ndimage import median_filter
 from shapely.geometry import Polygon
 
@@ -17,6 +17,10 @@ out.mkdir(parents=True, exist_ok=True)
 CS_CUT = 1.55   # above the CS cap bottom: just above the underside plate (plate underside at +1.39)
 KLP_CUT = 2.45  # KLP z whose outline matches the CS outline at CS_CUT
 OVERLAP = 0.1
+CORNER_R = 4.0  # base corner radius; KLP is ~4.8 at the joint, 4.5+ thins the wall around the ULP pocket below 0.6 mm
+BLEND = 0.8     # loft from the base outline at Z_LOW to the KLP outline BLEND above the joint
+Z_LOW = 0.5     # below this the ULP skirt stays untouched
+MIN_WALL = 0.8  # kept around the ULP pocket where the loft cuts into the skirt
 
 VARIANTS = ['Normal', 'Normal_Tilted', 'Normal_Homing', 'Thumb', 'Saddle', 'Saddle_Tilted', 'Saddle_Homing']
 
@@ -55,7 +59,50 @@ def cavity_fill(m, z0, step=0.05, grow=0.2):
 cs = cs_mesh('10xr3_3')
 cs.apply_translation([0, 0, -cs.bounds[0, 2]])
 big = 50
-base = trimesh.boolean.intersection([cs, box(-big, big, -big, big, -1, CS_CUT + OVERLAP)], engine='manifold')
+
+
+def rrect(w, h, r):
+    return shapely.box(-w / 2 + r, -h / 2 + r, w / 2 - r, h / 2 - r).buffer(r, quad_segs=32)
+
+
+def outline(m, z):
+    p, _ = m.section([0, 0, 1], [0, 0, z]).to_2D(to_2D=np.eye(4))
+    return max(p.polygons_full, key=lambda q: q.area).exterior
+
+
+env = trimesh.creation.extrude_polygon(rrect(17.5, 16.5, CORNER_R), CS_CUT + OVERLAP + 1).apply_translation([0, 0, -1])
+base = trimesh.boolean.intersection([cs, env], engine='manifold')
+base_ring = np.array(outline(base, Z_LOW).coords)
+_p, _ = base.section([0, 0, 1], [0, 0, 1.0]).to_2D(to_2D=np.eye(4))
+pocket = max((Polygon(i) for q in _p.polygons_full for i in q.interiors), key=lambda h: h.area)
+guard_ring = np.array(pocket.buffer(MIN_WALL).exterior.coords)  # wall around the pocket, up to its ceiling
+pocket_top = 1.4
+
+def clean(m, tol=0.001, nudge=1e-3):
+    """Make the STL manifold after float32 welding (what slicers do): collapse sliver edges from the booleans, then
+    move apart distinct vertices that sit on the same point (the CS pocket has surfaces touching along a line)."""
+    mm = manifold3d.Manifold(manifold3d.Mesh(vert_properties=np.asarray(m.vertices, np.float32),
+                                              tri_verts=np.asarray(m.faces, np.uint32))).simplify(tol)
+    r = mm.to_mesh()
+    v = np.asarray(r.vert_properties[:, :3], np.float64)
+    f = np.asarray(r.tri_verts, np.int64)
+    for _ in range(5):
+        _, inv, cnt = np.unique(v.astype(np.float32), axis=0, return_inverse=True, return_counts=True)
+        inv = inv.reshape(-1)
+        dup = np.flatnonzero(cnt[inv] > 1)
+        if not len(dup):
+            break
+        cen = np.zeros_like(v); deg = np.zeros(len(v))
+        fc = v[f].mean(axis=1)
+        for k in range(3):
+            np.add.at(cen, f[:, k], fc); np.add.at(deg, f[:, k], 1)
+        d = cen[dup] / deg[dup, None] - v[dup]
+        v[dup] += nudge * d / np.linalg.norm(d, axis=1, keepdims=True)
+    out = trimesh.Trimesh(v.astype(np.float32).astype(np.float64), f, process=False)
+    _, n = np.unique(np.sort(out.edges, axis=1), axis=0, return_counts=True)
+    assert len(np.unique(v.astype(np.float32), axis=0)) == len(v) and (n == 2).all(), 'still non-manifold'
+    return out
+
 
 def klp(v):
     return trimesh.load(klp_dir / 'STL/Choc Stem + Choc Size' / f'Choc_Stem_Choc_Size_{v}.stl')
@@ -113,7 +160,16 @@ for v in VARIANTS:
     top = trimesh.boolean.union([k, fill], engine='manifold')
     top = trimesh.boolean.intersection([top, box(-big, big, -big, big, KLP_CUT - OVERLAP, 50)], engine='manifold')
     top.apply_translation([0, 0, CS_CUT - KLP_CUT])
-    cap = trimesh.boolean.union([base, top], engine='manifold')
+    # loft the rounded base corners into the rounder KLP corners
+    top_ring = np.array(outline(top, CS_CUT + BLEND).coords)
+    hull = trimesh.convex.convex_hull(np.vstack([np.c_[base_ring, np.full(len(base_ring), Z_LOW)],
+                                                 np.c_[guard_ring, np.full(len(guard_ring), pocket_top)],
+                                                 np.c_[top_ring, np.full(len(top_ring), CS_CUT + BLEND)]]))
+    low = trimesh.boolean.intersection([base, box(-big, big, -big, big, -1, Z_LOW + 0.01)], engine='manifold')
+    mid = trimesh.boolean.intersection([base, hull], engine='manifold')  # keeps the pocket under the plate
+    solid = trimesh.boolean.intersection([hull, box(-big, big, -big, big, CS_CUT, 50)], engine='manifold')
+    cap = trimesh.boolean.union([low, mid, solid, top], engine='manifold')
     p = out / f'ULP_KLP_Lame_{v}.stl'
+    cap = clean(cap)
     cap.export(p)
     print(f'{p.name}: {cap.extents.round(2)} watertight={cap.is_watertight} ceiling={ceil:.2f} vol={cap.volume:.0f}')
